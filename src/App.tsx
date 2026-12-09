@@ -15,7 +15,7 @@ export default function App() {
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Kanban Task Manager</h1>
               <p className="mt-1 text-sm text-gray-600">
-                Create tasks, drag between columns, and persist changes locally.
+                Create tasks, drag between columns, and persist changes locally. CI/CD Auto Deployment Test! 
               </p>
             </div>
           </header>
