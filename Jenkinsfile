@@ -5,18 +5,34 @@ pipeline {
     environment {
         IMAGE_NAME = 'salmansahul26/kanban-dashboard'
         IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'kanban-dashboard'
+        APP_PORT = '8082'
     }
 
     stages {
+
+        stage('Checkout Code') {
+            steps {
+                echo 'Checking out source code from GitHub'
+                checkout scm
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t $IMAGE_NAME:$IMAGE_TAG .'
+                echo 'Building Docker Image'
+                sh '''
+                    docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+                '''
             }
         }
 
         stage('Test Docker Image') {
             steps {
-                sh 'docker image inspect $IMAGE_NAME:$IMAGE_TAG'
+                echo 'Testing Docker Image'
+                sh '''
+                    docker image inspect "$IMAGE_NAME:$IMAGE_TAG"
+                '''
             }
         }
 
@@ -28,12 +44,53 @@ pipeline {
                     passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     sh '''
-                        echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
                         docker push "$IMAGE_NAME:$IMAGE_TAG"
+
                         docker logout
                     '''
                 }
             }
+        }
+
+        stage('Deploy to EC2') {
+            steps {
+                echo 'Deploying application on EC2'
+
+                sh '''
+                    docker pull "$IMAGE_NAME:$IMAGE_TAG"
+
+                    docker rm -f "$CONTAINER_NAME" || true
+
+                    docker run -d \
+                        --name "$CONTAINER_NAME" \
+                        -p "$APP_PORT:8080" \
+                        --restart unless-stopped \
+                        "$IMAGE_NAME:$IMAGE_TAG"
+
+                    sleep 5
+
+                    docker ps --filter "name=$CONTAINER_NAME"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: Build, Test, Push and Deployment completed!'
+            echo 'Application URL: http://13.234.217.242:8082'
+        }
+
+        failure {
+            echo 'FAILED: Pipeline execution failed. Check Console Output.'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
         }
     }
 }
