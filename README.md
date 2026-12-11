@@ -1,22 +1,31 @@
-# Kanban Dashboard – Docker & Jenkins CI/CD on AWS
+# Kanban Dashboard – End-to-End DevOps Project
 
 ## 1. Project Overview
 
-This project demonstrates the deployment of a React-based Kanban Dashboard application using Docker, Jenkins CI/CD, and AWS EC2.
+This project demonstrates the containerization, automation, security scanning, and deployment of a React-based Kanban Dashboard application using Docker, GitHub Actions, Jenkins, AWS EC2, and Kubernetes.
 
-The main objective is to automate the application build, testing, Docker image creation, image publishing, and deployment process using a Jenkins CI/CD pipeline.
+The project implements DevOps practices covering:
 
-Whenever new code changes are pushed to GitHub, Jenkins automatically detects the changes and deploys the updated application on AWS EC2.
+- Docker-based application containerization.
+- CI automation using GitHub Actions.
+- Container vulnerability scanning using Trivy.
+- CI/CD deployment using Jenkins.
+- Cloud hosting on AWS EC2.
+- Kubernetes deployment and service management.
+- Horizontal Pod Autoscaling (HPA).
+- Application availability and self-healing.
 
 ## 2. Project Objectives
 
 - Containerize the React application using Docker.
-- Create an automated CI/CD pipeline using Jenkins.
+- Build an automated CI workflow using GitHub Actions.
+- Scan Docker images for security vulnerabilities.
 - Integrate GitHub with Jenkins.
-- Build and test Docker images.
-- Push Docker images to Docker Hub.
+- Publish Docker images to Docker Hub.
 - Deploy the application on AWS EC2.
-- Implement automatic deployment using Jenkins Poll SCM.
+- Orchestrate containers using Kubernetes.
+- Configure automatic scaling based on CPU utilization.
+- Demonstrate Kubernetes self-healing.
 
 ## 3. Technologies Used
 
@@ -25,23 +34,80 @@ Whenever new code changes are pushed to GitHub, Jenkins automatically detects th
 | React | Frontend application |
 | TypeScript | Programming language |
 | Vite | Frontend build tool |
-| Docker | Application containerization |
+| Docker | Containerization |
+| Nginx | Production web server |
+| GitHub Actions | CI automation |
+| Trivy | Container security scanning |
 | Jenkins | CI/CD automation |
 | GitHub | Source code management |
-| Docker Hub | Docker image repository |
+| Docker Hub | Container image registry |
 | AWS EC2 | Cloud deployment |
+| Kubernetes | Container orchestration |
+| Metrics Server | Kubernetes resource metrics |
+| HPA | Automatic pod scaling |
 | Ubuntu 24.04 | Server operating system |
-| Nginx | Web server |
 
-## 4. Project Architecture
+## 4. DevOps Architecture
 
-The application follows this end-to-end DevOps CI/CD architecture:
+The application follows an end-to-end DevOps workflow.
 
 ![Kanban Dashboard DevOps Architecture](https://raw.githubusercontent.com/salmansahulhameed-del/kanban-dashboard/main/docs/devops-architecture.png)
 
-## 5. AWS Infrastructure
+## 5. Docker Implementation
 
-The project is deployed using AWS EC2 with the following configuration:
+A multi-stage Dockerfile is used to build and deploy the application.
+
+### Build Stage
+- Uses Node.js 22 Alpine.
+- Installs dependencies using `npm ci`.
+- Builds the React application using Vite.
+
+### Production Stage
+- Uses Nginx Unprivileged.
+- Copies production build files.
+- Serves the application through container port 8080.
+- Includes a Docker health check.
+
+### Docker Image
+
+Docker Hub Repository:
+
+https://hub.docker.com/r/salmansahul26/kanban-dashboard
+
+Image:
+
+`salmansahul26/kanban-dashboard:v1.0`
+
+## 6. GitHub Actions CI Pipeline
+
+GitHub Actions is configured to run automatically when code is pushed to the main branch or when a pull request targets main.
+
+### CI Pipeline Stages
+
+1. Checkout source code.
+2. Build the Docker image.
+3. Scan the Docker image using Trivy.
+4. Fail the workflow if HIGH or CRITICAL vulnerabilities are detected.
+
+The workflow is available at:
+
+`.github/workflows/docker-ci.yml`
+
+## 7. Container Security with Trivy
+
+Trivy is integrated into the CI workflow to identify vulnerabilities in the Docker image.
+
+Security scan configuration:
+- Scan type: Docker image.
+- Scanner: Trivy.
+- Severity levels: HIGH and CRITICAL.
+- Exit code: 1 when matching vulnerabilities are detected.
+
+A local scan of the tested Docker image reported zero HIGH and CRITICAL vulnerabilities.
+
+## 8. AWS Infrastructure
+
+The project uses AWS EC2 for cloud deployment.
 
 | Component | Configuration |
 |---|---|
@@ -54,113 +120,176 @@ The project is deployed using AWS EC2 with the following configuration:
 | Instance Type | t3.medium |
 | Operating System | Ubuntu Server 24.04 LTS |
 
-## 6. Docker Implementation
+## 9. Jenkins CI/CD Pipeline
 
-A multi-stage Dockerfile is used to build and deploy the application.
+Jenkins is used for automating application deployment on AWS EC2.
 
-**Build Stage:**
-- Uses Node.js 22 Alpine.
-- Installs application dependencies.
-- Builds the React application using Vite.
+The documented pipeline workflow includes:
 
-**Production Stage:**
-- Uses Nginx Unprivileged.
-- Copies the production build files.
-- Serves the application through port 8080 inside the container.
+1. Checkout source code from GitHub.
+2. Build the Docker image.
+3. Test the generated image.
+4. Push the image to Docker Hub.
+5. Deploy the application container on AWS EC2.
 
-**Port Configuration:**
-- Container Port: 8080
-- EC2 Application Port: 8082
+### Automatic Deployment
 
-## 7. Jenkins CI/CD Pipeline
-
-The Jenkins pipeline automates the complete deployment process.
-
-### Pipeline Stages
-
-**Stage 1 – Checkout Code**
-
-Retrieves the latest source code from the GitHub repository.
-
-**Stage 2 – Build Docker Image**
-
-Builds the Docker image using the project Dockerfile.
-
-**Stage 3 – Test Docker Image**
-
-Verifies that the Docker image has been successfully created.
-
-**Stage 4 – Push to Docker Hub**
-
-Authenticates with Docker Hub and pushes the generated image.
-
-**Stage 5 – Deploy to EC2**
-
-Pulls the Docker image from Docker Hub and deploys the application container on AWS EC2.
-
-## 8. Automatic Deployment
-
-Jenkins Poll SCM is configured to monitor the GitHub repository.
-
-Polling Schedule:
+Jenkins Poll SCM is configured with the following schedule:
 
 ```text
 H/2 * * * *
 ```
 
-Jenkins checks the repository approximately every two minutes and automatically triggers a new pipeline build when changes are detected.
+This checks the repository approximately every two minutes for changes.
 
-## 9. Project Repositories and Deployment
+## 10. Kubernetes Implementation
 
-**GitHub Repository:**
+The application is deployed locally on a Kubernetes cluster using Docker Desktop Kubernetes with a kind-based node.
+
+### Kubernetes Deployment
+
+Manifest: `deployment.yaml`
+
+Configuration:
+- Deployment name: `kanban-dashboard`
+- Docker image: `salmansahul26/kanban-dashboard:v1.0`
+- Container port: 8080
+- CPU request: 100m
+- CPU limit: 500m
+- Memory request: 64Mi
+- Memory limit: 128Mi
+
+### Kubernetes Service
+
+Manifest: `service.yaml`
+
+Configuration:
+- Service name: `kanban-service`
+- Service type: NodePort
+- Service port: 8080
+- Target port: 8080
+- NodePort: 30080
+
+To access the application locally through port forwarding:
+
+```powershell
+kubectl port-forward service/kanban-service 8085:8080
+```
+
+Open:
+
+`http://localhost:8085`
+
+Keep the port-forward terminal running while accessing the application.
+
+## 11. Kubernetes Self-Healing
+
+Kubernetes Deployment maintains the desired number of application replicas.
+
+When a running application pod was deleted, Kubernetes automatically created a replacement pod.
+
+This demonstrated Kubernetes self-healing functionality.
+
+## 12. Horizontal Pod Autoscaling (HPA)
+
+Manifest: `hpa.yaml`
+
+HPA automatically adjusts the number of application pods based on CPU utilization.
+
+| Configuration | Value |
+|---|---|
+| Minimum Replicas | 2 |
+| Maximum Replicas | 5 |
+| CPU Utilization Target | 50% |
+
+### Resource Metrics
+
+Metrics Server provides CPU and memory usage information to Kubernetes.
+
+Verify metrics:
+
+```powershell
+kubectl top pods
+```
+
+### HPA Verification
+
+```powershell
+kubectl get hpa
+kubectl describe hpa kanban-dashboard
+```
+
+### Scaling Test
+
+CPU load was generated inside an application pod to test autoscaling.
+
+Observed results:
+- HPA detected CPU utilization above the target.
+- Replicas increased from 2 to 4 and then 5.
+- After stopping the CPU load, replicas scaled down to 2.
+
+Both scale-up and scale-down behavior were successfully demonstrated.
+
+**Note:** The local learning cluster uses the Metrics Server `--kubelet-insecure-tls` workaround because of local kubelet certificate configuration. This is not recommended for production clusters.
+
+## 13. Project Repositories and Deployment
+
+**GitHub Repository**
 
 https://github.com/salmansahulhameed-del/kanban-dashboard
 
-**Docker Hub Repository:**
+**Docker Hub Repository**
 
 https://hub.docker.com/r/salmansahul26/kanban-dashboard
 
-**Live Application URL:**
+**AWS EC2 Application**
 
 http://13.234.217.242:8082
 
-**AWS EC2 Public IP:**
-
-13.234.217.242
-
-## 10. Project Directory Structure
+## 14. Project Directory Structure
 
 ```text
 kanban-dashboard/
 │
 ├── public/
 ├── src/
+├── docs/
+│   └── devops-architecture.png
+├── .github/
+│   └── workflows/
+│       └── docker-ci.yml
 ├── Dockerfile
 ├── .dockerignore
 ├── Jenkinsfile
+├── deployment.yaml
+├── service.yaml
+├── hpa.yaml
 ├── README.md
 ├── package.json
 ├── package-lock.json
 └── vite.config.ts
 ```
 
-## 11. Key Learning Outcomes
+## 15. Key Learning Outcomes
 
-- Understanding cloud-based application deployment.
-- Building and managing Docker containers.
-- Creating multi-stage Docker builds.
-- Configuring Jenkins CI/CD pipelines.
-- Integrating GitHub with Jenkins.
-- Managing Docker images using Docker Hub.
-- Deploying applications on AWS EC2.
-- Automating application deployment using Poll SCM.
-- Understanding the end-to-end CI/CD workflow.
+- Docker containerization and multi-stage builds.
+- Docker image security scanning with Trivy.
+- CI automation using GitHub Actions.
+- Jenkins CI/CD concepts.
+- Docker Hub image publishing.
+- AWS EC2 application deployment.
+- Kubernetes Deployments and Services.
+- Kubernetes self-healing.
+- Resource requests and limits.
+- Metrics Server integration.
+- Horizontal Pod Autoscaling.
+- Git-based version control and collaboration.
 
-## 12. Project Result
+## 16. Project Result
 
-The Kanban Dashboard application was successfully containerized using Docker and deployed on AWS EC2 through a Jenkins CI/CD pipeline.
+The React-based Kanban Dashboard was containerized using Docker and deployed on AWS EC2.
 
-Automatic deployment was also tested by pushing a code change to GitHub and verifying that Jenkins triggered a successful build and updated the live application.
+GitHub Actions was configured for Docker image building and Trivy security scanning. Kubernetes deployment, service exposure, pod self-healing, resource monitoring, and HPA scaling were also implemented and tested in the local Kubernetes environment.
 
 ---
 
