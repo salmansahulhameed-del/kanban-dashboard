@@ -77,11 +77,34 @@ pipeline {
                 '''
             }
         }
+
+        stage('Health Check') {
+            steps {
+                echo 'Checking application HTTP health'
+
+                sh '''
+                    for attempt in $(seq 1 12); do
+                        if curl --fail --silent --show-error "http://127.0.0.1:$APP_PORT/" >/dev/null; then
+                            echo "Health check PASSED"
+                            exit 0
+                        fi
+
+                        echo "Waiting for application... attempt $attempt/12"
+                        sleep 5
+                    done
+
+                    echo "Health check FAILED"
+                    docker logs "$CONTAINER_NAME" || true
+                    exit 1
+                '''
+            }
+        }
     }
 
     post {
+
         success {
-            echo 'SUCCESS: Build, Test, Push and Deployment completed!'
+            echo 'SUCCESS: Build, Test, Push, Deployment and Health Check completed!'
             echo 'Application URL: http://13.234.217.242:8082'
         }
 
