@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kanban-dashboard
+spec:
+  selector:
+    matchLabels:
+      app: kanban-dashboard
+  template:
+    metadata:
+      labels:
+        app: kanban-dashboard
+    spec:
+      containers:
+        - name: kanban-dashboard
+          image: salmansahul26/kanban-dashboard:v1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
