@@ -1,4 +1,4 @@
-# Kanban Dashboard – End-to-End DevOps Project
+# Kanban Dashboard â€“ End-to-End DevOps Project
 
 ## 1. Project Overview
 
@@ -246,31 +246,51 @@ https://hub.docker.com/r/salmansahul26/kanban-dashboard
 
 http://13.234.217.242:8082
 
-## 14. Project Directory Structure
+## 14. Project Screenshots
+
+### Application Dashboard
+![Kanban Dashboard](docs/screenshots/dashboard.png)
+
+### GitHub Actions CI Pipeline
+![GitHub Actions](docs/screenshots/github-actions.png)
+
+### Docker Hub Repository
+![Docker Hub](docs/screenshots/docker-hub.png)
+
+### Jenkins CI/CD Pipeline
+![Jenkins Pipeline](docs/screenshots/jenkins-pipeline.png)
+
+### Kubernetes Pods
+![Kubernetes Pods](docs/screenshots/kubernetes-pods.png)
+
+### Kubernetes HPA Auto-scaling
+![Kubernetes HPA](docs/screenshots/kubernetes-hpa.png)
+
+## 15. Project Directory Structure
 
 ```text
 kanban-dashboard/
-│
-├── public/
-├── src/
-├── docs/
-│   └── devops-architecture.png
-├── .github/
-│   └── workflows/
-│       └── docker-ci.yml
-├── Dockerfile
-├── .dockerignore
-├── Jenkinsfile
-├── deployment.yaml
-├── service.yaml
-├── hpa.yaml
-├── README.md
-├── package.json
-├── package-lock.json
-└── vite.config.ts
+â”‚
+â”œâ”€â”€ public/
+â”œâ”€â”€ src/
+â”œâ”€â”€ docs/
+â”‚   â””â”€â”€ devops-architecture.png
+â”œâ”€â”€ .github/
+â”‚   â””â”€â”€ workflows/
+â”‚       â””â”€â”€ docker-ci.yml
+â”œâ”€â”€ Dockerfile
+â”œâ”€â”€ .dockerignore
+â”œâ”€â”€ Jenkinsfile
+â”œâ”€â”€ deployment.yaml
+â”œâ”€â”€ service.yaml
+â”œâ”€â”€ hpa.yaml
+â”œâ”€â”€ README.md
+â”œâ”€â”€ package.json
+â”œâ”€â”€ package-lock.json
+â””â”€â”€ vite.config.ts
 ```
 
-## 15. Key Learning Outcomes
+## 16. Key Learning Outcomes
 
 - Docker containerization and multi-stage builds.
 - Docker image security scanning with Trivy.
@@ -285,7 +305,7 @@ kanban-dashboard/
 - Horizontal Pod Autoscaling.
 - Git-based version control and collaboration.
 
-## 16. Project Result
+## 17. Project Result
 
 The React-based Kanban Dashboard was containerized using Docker and deployed on AWS EC2.
 
@@ -294,3 +314,5 @@ GitHub Actions was configured for Docker image building and Trivy security scann
 ---
 
 **Project developed as part of the HCL GUVI Cloud Computing Program.**
+
+
