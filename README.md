@@ -34,9 +34,10 @@ Whenever new code changes are pushed to GitHub, Jenkins automatically detects th
 | Nginx | Web server |
 
 ## 4. Project Architecture
+
 The application follows this end-to-end DevOps CI/CD architecture:
 
-![Kanban Dashboard DevOps Architecture](docs/devops-architecture.png)
+![Kanban Dashboard DevOps Architecture](https://raw.githubusercontent.com/salmansahulhameed-del/kanban-dashboard/main/docs/devops-architecture.png)
 
 ## 5. AWS Infrastructure
 
