@@ -34,39 +34,9 @@ Whenever new code changes are pushed to GitHub, Jenkins automatically detects th
 | Nginx | Web server |
 
 ## 4. Project Architecture
+The application follows this end-to-end DevOps CI/CD architecture:
 
-The application follows this CI/CD workflow:
-
-```text
-Developer
-    |
-    v
-GitHub Repository
-    |
-    v
-Jenkins CI/CD Pipeline
-    |
-    v
-Checkout Source Code
-    |
-    v
-Build Docker Image
-    |
-    v
-Test Docker Image
-    |
-    v
-Push Image to Docker Hub
-    |
-    v
-AWS EC2 Instance
-    |
-    v
-Deploy Docker Container
-    |
-    v
-Live Kanban Dashboard
-```
+![Kanban Dashboard DevOps Architecture](docs/devops-architecture.png)
 
 ## 5. AWS Infrastructure
 
