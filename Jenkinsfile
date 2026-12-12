@@ -44,7 +44,8 @@ pipeline {
                     passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     sh '''
-                        echo "$DOCKERHUB_TOKEN" | docker login \
+                        set +x
+                        printf '%s' "$DOCKERHUB_TOKEN" | docker login \
                             -u "$DOCKERHUB_USERNAME" \
                             --password-stdin
 
